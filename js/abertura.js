@@ -29,7 +29,7 @@
       uv += (lado * o * .0125 + dir * sin(uT * 2.1 + n(uv * 4.) * 6.) * .006) * m;
     }
     if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) return uCor;
-    return texture2D(t, uv).rgb;
+    return AMOSTRA(t, uv, max(0., log2(1395. / r.w))).rgb;
   }
   vec3 camada(sampler2D t, vec2 px, vec4 r, vec4 g, vec4 p, float vento){
     if (g.y + abs(g.z) + g.w < .002) return foto(t, px, r, p, g.x, 0., 0., vento);
@@ -53,14 +53,17 @@
     c *= 1.035 - dot(q, q) * .22;
     c += (h(px + fract(uT) * 61.) - .5) * .022;
     c = mix(c, vec3(1., .95, .87), uClarao);
-    gl_FragColor = vec4(c, 1.);
+    SAIDA = vec4(c, 1.);
   }`;
 
   window.criarAbertura = function (canvas, extras) {
     const F = window.FOTOS, gl = ['webgl2', 'webgl'].reduce((g, t) => g || canvas.getContext(t, { antialias: false, alpha: false, powerPreference: 'high-performance' }), null);
     if (!gl) throw new Error('sem WebGL');
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+    // detalhe explícito: sem isso a borda da foto vira um tracinho
+    const v2 = !!gl.texStorage2D, topoV = v2 ? '#version 300 es\nin vec2 p;' : 'attribute vec2 p;';
+    const topoF = v2 ? '#version 300 es\nprecision highp float;out vec4 saida;\n#define SAIDA saida\n#define AMOSTRA(t,u,l) textureLod(t,u,l)\n' : '#define SAIDA gl_FragColor\n#define AMOSTRA(t,u,l) texture2D(t,u)\n';
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, topoV + 'void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, topoF + FS));
     gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const loc = {}, u = (k) => (loc[k] ??= gl.getUniformLocation(pr, k));
