@@ -1,0 +1,12 @@
+JUBA PET SHOP
+Abrir: dois cliques em index.html (funciona sem internet).
+Editar WhatsApp, endereço, horário, preços e produtos: js/config.js
+Mudar o nome "Juba": procure JUBA e Juba em index.html e js/config.js
+Fotos: pasta fotos/ (antes e depois) e js/fotos.js (as mesmas, embutidas para a abertura).
+Publicar: envie a pasta inteira para qualquer hospedagem de site estático.
+Trocar foto de produto ou serviço: ponha a imagem em fotos/ e mude o campo foto em js/config.js
+Fotos do Unsplash (uso comercial livre, crédito opcional). Página de cada uma: unsplash.com/photos/ + código
+  xampu -0HOlq0IdEU | escova 8LnlhNe1PQ4 | bandana 9Iod_2fmhu4 | petisco w6elADh_jww
+  v1 eoqnr8ikwFE | v2 ndyLOhEEFuQ | v3 xypTOFe_hqc | v4 9vvEXgi95Tc | antes WLGx0fKFSeI | depois ZVdZw2p08y4
+  s-banho y1hNUOXGXys | s-higienica ikv10lHZUas | s-tesoura LpK2xddrElI | s-desembolo 6qO_W2gAJic | s-hidratacao ZVdZw2p08y4
+Licenças: fontes Anton e Jost (SIL Open Font License).
